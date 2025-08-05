@@ -9,3 +9,17 @@ resource "aws_iam_openid_connect_provider" "tfc_provider" {
 data "tls_certificate" "tfc_certificate" {
   url = "https://${var.host_name}"
 }
+
+resource "aws_subnet" "unsecure_subnet" {
+  vpc_id                  = data.aws_vpc.default.id
+  cidr_block             = "10.0.1.0/24"
+  map_public_ip_on_launch = true
+  availability_zone       = "us-east-1"
+  tags = {
+    Name = "unsecure_subnet"
+  }
+}
+
+data "aws_vpc" "default" {
+  default = true
+}
