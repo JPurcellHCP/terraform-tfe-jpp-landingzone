@@ -10,8 +10,6 @@ data "tls_certificate" "tfc_certificate" {
   url = "https://${var.host_name}"
 }
 
-}
-
 locals {
   subnet_config = {
     "insecure" = {
@@ -28,3 +26,17 @@ locals {
 
 resource "aws_subnet" "insecure_subnet" {
   count = local.subnet_config["insecure"] != null && local.availability_zone_map[local.subnet_config["insecure"].az] != null ? 1 : 0
+
+  vpc_id                  = data.aws_vpc.default.id
+  cidr_block             = local.subnet_config["insecure"].cidr_block
+  map_public_ip_on_launch = true
+  availability_zone       = local.subnet_config["insecure"].az
+
+  tags = {
+    Name = "insecure_subnet"
+  }
+}
+
+data "aws_vpc" "default" {
+  default = true
+}
