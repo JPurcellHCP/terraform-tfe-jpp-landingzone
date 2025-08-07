@@ -9,3 +9,22 @@ resource "aws_iam_openid_connect_provider" "tfc_provider" {
 data "tls_certificate" "tfc_certificate" {
   url = "https://${var.host_name}"
 }
+
+}
+
+locals {
+  subnet_config = {
+    "insecure" = {
+      cidr_block = "10.0.1.0/24"
+      az         = "us-east-1a"
+    }
+  }
+
+  availability_zone_map = {
+    "us-east-1a" = "az1"
+    "us-east-1b" = "az2"
+  }
+}
+
+resource "aws_subnet" "insecure_subnet" {
+  count = local.subnet_config["insecure"] != null && local.availability_zone_map[local.subnet_config["insecure"].az] != null ? 1 : 0
